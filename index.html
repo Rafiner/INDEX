@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Comsci 3A</title>
+    <link rel="icon" type="image/png" href="/images/logo.png">
+    <style>
+        :root{
+            --bg:#0f172a;
+            --card:#0b1220;
+            --muted:#94a3b8;
+            --accent:#06b6d4;
+            --glass: rgba(255,255,255,0.04);
+        }
+        *{box-sizing:border-box}
+        body{font-family:Inter,Segoe UI,system-ui,Arial;background:linear-gradient(180deg,#071029 0%, #081226 60%);color:#e6eef8;margin:0;min-height:100vh;display:flex}
+        .sidebar{width:300px;padding:28px 22px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-right:1px solid rgba(255,255,255,0.03);backdrop-filter: blur(6px)}
+        .brand{display:flex;align-items:center;gap:14px}
+        .brand img{width:64px;height:64px;border-radius:12px;box-shadow:0 8px 20px rgba(2,6,23,0.6)}
+        h2{font-size:18px;margin:0}
+        p.lead{color:var(--muted);margin-top:6px;font-size:13px}
+        .search{margin-top:20px}
+        .search input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:var(--card);color:inherit}
+        .actions{margin-top:20px;display:flex;gap:8px}
+        .actions button{flex:1;padding:10px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--accent),#7c3aed);color:#021028;font-weight:700;cursor:pointer}
+        .main{flex:1;padding:32px;display:flex;flex-direction:column;gap:18px}
+        .topbar{display:flex;justify-content:space-between;align-items:center}
+        .topbar .title{font-size:22px;font-weight:700}
+        .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;margin-top:6px}
+        .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.012));padding:18px;border-radius:14px;border:1px solid rgba(255,255,255,0.03);display:flex;flex-direction:column;align-items:center;gap:12px;transition:transform .18s ease, box-shadow .18s ease}
+        .card:hover{transform:translateY(-8px);box-shadow:0 15px 40px rgba(2,6,23,0.6)}
+        .card .logo{width:96px;height:96px;border-radius:16px;background:var(--glass);display:flex;align-items:center;justify-content:center;padding:10px}
+        .card img{max-width:100%;max-height:100%;object-fit:contain}
+        .cname{font-weight:700}
+        .curl{color:var(--muted);font-size:13px;word-break:break-all;text-align:center}
+        .card .open{margin-top:6px;padding:8px 12px;border-radius:10px;border:0;background:transparent;color:var(--accent);font-weight:700;cursor:pointer}
+        footer{margin-top:auto;color:var(--muted);font-size:13px}
+        @media(max-width:880px){.sidebar{display:none}.main{padding:18px}}
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand">
+            <img src="/images/logo.png" alt="logo">
+            <div>
+                <h2>CS Builders</h2>
+                <p class="lead">Alternate, compact interface</p>
+            </div>
+        </div>
+
+        <div class="search">
+            <input id="search" placeholder="Search apps...">
+        </div>
+
+        <div class="actions">
+            <button id="openAll">Open All</button>
+            <button id="copyLink">Copy Link</button>
+        </div>
+
+        <hr style="margin:18px 0;border:0;border-top:1px solid rgba(255,255,255,0.03)">
+        <nav style="color:var(--muted);font-size:13px">
+            <div style="margin-bottom:8px">Quick Links</div>
+            <a href="/PUBLIC/index.html" style="color:#9fb9ff;text-decoration:none">Default UI</a>
+        </nav>
+
+        <footer>
+            Built for quick access • <span id="year"></span>
+        </footer>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div>
+                <div class="title">My Apps</div>
+                <div style="color:var(--muted);font-size:13px">Tap card to open an app</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+                <img src="/images/logo.png" alt="small" style="width:44px;height:44px;border-radius:10px;object-fit:contain">
+            </div>
+        </div>
+
+        <div class="grid" id="grid">
+            <!-- apps rendered here -->
+        </div>
+
+        <footer>Tip: Use keyboard Enter on a focused card to open.</footer>
+    </main>
+
+    <script>
+        const apps = [
+            {name: 'Golden Yolk Market', url: 'https://eggs-everywhere-1evp.vercel.app/', logo: '/images/renlogo.png'},
+            {name: "Grandma's Kitchen", url: 'https://grandmaskitchen.infinityfree.me/?i=1', logo: '/images/webpage logo2-1(1).png'},
+            {name: 'Chicken Why Not?', url: 'https://chickenynot.rf.gd/?i=2', logo: '/images/kenthlogo.png'}
+        ];
+
+        const grid = document.getElementById('grid');
+        const search = document.getElementById('search');
+        const openAllBtn = document.getElementById('openAll');
+        const copyLinkBtn = document.getElementById('copyLink');
+
+        function render(list){
+            grid.innerHTML = list.map((a,idx)=>`<article class="card" tabindex="0" data-url="${a.url}">
+                <div class="logo"><img src="${a.logo}" alt="${a.name}"></div>
+                <div class="cname">${a.name}</div>
+                <div class="curl">${a.url}</div>
+                <button class="open" onclick="event.stopPropagation(); window.open('${a.url}','_blank')">Open</button>
+            </article>`).join('');
+
+            document.querySelectorAll('.card').forEach(c=>{
+                c.addEventListener('click', ()=>window.open(c.dataset.url,'_blank'));
+                c.addEventListener('keydown', e=>{ if(e.key==='Enter') window.open(c.dataset.url,'_blank') });
+            });
+        }
+
+        search.addEventListener('input', ()=>{
+            const q = search.value.trim().toLowerCase();
+            render(apps.filter(a=>a.name.toLowerCase().includes(q)||a.url.toLowerCase().includes(q)));
+        });
+
+        openAllBtn.addEventListener('click', ()=>apps.forEach(a=>window.open(a.url,'_blank')));
+        copyLinkBtn.addEventListener('click', async ()=>{
+            try{ await navigator.clipboard.writeText(window.location.href); alert('Link copied') }catch(e){ alert('Copy failed') }
+        });
+
+        document.getElementById('year').textContent = new Date().getFullYear();
+        render(apps);
+    </script>
+</body>
+</html>
